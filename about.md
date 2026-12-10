@@ -1,0 +1,127 @@
+# Noori Tours and Travels: Website Guide (about.md)
+
+> AI assistant ke liye: koi bhi kaam karne se pehle ye poori file padho, phir jis file ko badalna hai use kholo. Code aur ye file alag bolein to code sahi maana jaye.
+
+## 1. Owner ke rules (hamesha follow karo)
+- Owner Hinglish mein baat karta hai. Developer bhi hai.
+- Code downloadable files / zip mein do (sirf inline ya hosted link nahi).
+- Emoji ko icon ki tarah kabhi use mat karo. SVG icons use karo (`IC` object, `js/app.js`).
+- Har update par zip ka naya version: `noori-tours-site-vNN.zip`.
+- Har update par `VERSION` (`js/content.js`), `CHANGELOG.md` aur zaroorat ho to ye file update karo.
+
+## 2. Business
+- Noori Tours and Travels: Hajj aur Umrah services, Wakad, Pune.
+- Tagline: "Your Journey… Our Priority…"
+- WhatsApp: 919975233862
+- Phones: 7709966592, 9422569896, 9975233862, 8856810310
+- Address: So. No. 177/1/2, Adarsh Colony, Nr. Moraya Shop, Opp. Police St., Wakad Road, Wakad, Pune - 411027
+
+## 3. Tech stack
+- Static site: plain HTML, CSS, JavaScript. Koi framework, build step, npm, backend ya database nahi.
+- Scripts normal `<script>` hain (ES modules nahi). Order zaroori: `content.js` -> `media.js` -> `remote.js` (remote.js hi `app.js` ko load karta hai).
+- External: Google Fonts (Cormorant Garamond, Source Sans 3), Wikimedia (hero photo), pixcdn.co (hotel photos), Web3Forms (form), Google Drive (gallery), YouTube/Vimeo (zaroorat par).
+- Self-hosted: Gulzar Urdu font (SIL OFL), hls.js (Apache 2.0).
+- Run: `python3 -m http.server 8000`, phir `http://localhost:8000`. Service worker ke liye localhost ya HTTPS chahiye.
+
+## 4. Files
+```
+index.html      Home: hero, trust strip, 3 upcoming trips, why us, gallery preview (6), CTA
+packages.html   Sab upcoming trips, filter All / Umrah / Hajj
+hotels.html     HOTELS ke sab hotels
+gallery.html    Photos/videos, filter All / Photos / Videos, WhatsApp share button
+about.html      Website ka "About us" page (ye about.md se alag hai)
+contact.html    Inquiry form, phones, office address (Google Maps link)
+css/style.css   Poora design
+js/content.js   Saara data aur English + Urdu text (default / backup copy)
+js/remote.js    Live content Supabase se padhta hai, phir app.js start karta hai
+js/media.js     Video/image link resolver aur custom video player
+js/app.js       Header, footer, rendering, language, theme, lightbox, form, scroll effects
+js/vendor/      hls.min.js + license
+sw.js           Cross-origin image cache
+images/         logo.svg, logo-light.svg (abhi kahin use nahi), favicon.svg, hero.jpg, hotel fallbacks
+fonts/          Gulzar woff2 + license
+media/gallery/  Local media folder, README.txt (link add karne ka tareeqa)
+CHANGELOG.md    Version history
+```
+
+## 5. System kaise kaam karta hai
+1. Har HTML page mein sirf structure hai: `#hdr`, `<main>`, `#ftr`. Head mein chhota script theme pehle set karta hai.
+2. `app.js` header aur footer inject karta hai. Menu badalna ho to `links` array.
+3. `apply()` language (`lang`, `dir`) set karta hai, har `data-i18n="key"` element mein `T[lang][key]` bharta hai, `{next}` aur `{from}` replace karta hai, phir `render()`.
+4. `render()` page par jo container mile use bharta hai: `#pkgGrid`, `#galGrid`, `#galPreview`, `#hotelGrid`, `#pkgSelect`, `#phones`, `#addrLink`.
+5. `localStorage` keys: `lang` (`en`/`ur`), `theme` (`light`/`dark`). Theme default system setting se.
+
+## 6. Data (`js/content.js`)
+
+### Naya trip
+`PACKAGES` mein object add karo:
+```js
+{id:"u-YYYY-MM-DD", type:"umrah", /* ya "hajj" */ date:"YYYY-MM-DD", price:120000, days:16,
+ en:{name:"Umrah Package"}, ur:{name:"عمرہ پیکیج"},
+ flight:{en:"...", ur:"..."},
+ hotels:[{id:"manarat",nights:10},{id:"hayah",nights:6,group:"optional"}],
+ inc:["air","visa","stay","meal","ziyarat","bus","laundry","guide"]}
+```
+- Beeti hui date apne aap hide hoti hai; trips date ke hisab se sort hote hain.
+- `hotels[].id` ka `HOTELS` mein hona zaroori hai.
+- `inc` ki har key `T.en` aur `T.ur` dono mein honi chahiye.
+- Abhi 2 trips: 14 Dec 2026 aur 20 Dec 2026, dono ₹1,20,000, 16 din.
+
+### Hotel
+`HOTELS.key = {city:"makkah"|"madinah", name, img, imgLocal, dist:{en,ur}}`
+Abhi: Manarat Al Misk (Makkah), Hayah Al Masi (Madinah).
+
+### Text / translation
+Har nayi key `T.en` aur `T.ur` dono mein daalo. Dhyan: `hero_h`, `hero_p`, `t2`, `s_p` mein flight/route ya services text mein likhe hain, data se nahi aate.
+
+### Live content (v12, Supabase)
+- Admin panel (alag app, `noori-admin`) content ko Supabase table `site_content` mein publish karta hai. Website sirf padhti hai (public key, RLS se read-only).
+- Order: online copy -> browser mein saved copy (`noori_content_v1`) -> `js/content.js` defaults. Page network ka intezaar nahi karta: saved copy turant dikhti hai, naya content aane par (agar badla ho) badal jata hai. Pehli visit par 0.7 sec tak intezaar, phir content.js. `<html class="boot">` page ko tab tak chhupata hai jab tak app.js taiyaar na ho (4 sec ka safety timeout).
+- Online content khali ({}) ho to `content.js` hi dikhta hai. `content.js` ko delete mat karo, wahi backup hai.
+- `SITE.WHATSAPP / VERSION / GALLERY_API` strings `remote.js` banata hai; baaki data (`CONTACT`, `GALLERY`, `HOTELS`, `PACKAGES`, `T`) usi jagah badal jata hai.
+- Supabase project: `kivtknsecelojjpcdhew` (ap-south-1). Key `remote.js` mein hai, ye public key hai aur secret nahi.
+
+### Seat requests (v14)
+- Contact form `submit_seat_request` (Supabase function) ko call karta hai. Table `seat_requests` ko sirf admin padh/badal sakta hai (RLS + 2-step). Visitor sirf bhej sakta hai.
+- Function phone ko 10-digit mein theek karta hai, 10 minute mein same phone+trip dobara ho to ignore, ek minute mein 20 se zyada ho to rok deta hai.
+- Trip par `seats` (total) aur `booked` ho to card par "N seats left" dikhta hai. Ye admin panel ke trip editor se set hota hai.
+- Web3Forms ab use nahi hota.
+
+## 7. Gallery aur video player (`js/media.js`)
+- `GALLERY` item: `{type:"video"|"image", url, mirrors?:[], cap?:{en,ur}, poster?, player?:"embed"}`
+- `norm()` (app.js) -> `resolveVideo()` / `resolveImage()`.
+- Sources: Google Drive, Dropbox, OneDrive, YouTube, Vimeo (apna player), HLS `.m3u8`, direct mp4/webm.
+- `mirrors` sirf videos ke liye: source fail ho to agla try hota hai. Sab fail hon to host ka embed, warna error + link.
+- Lightbox: swipe, arrows, Esc. Player: play, seek, mute, speed, fullscreen, keyboard (Space/K, arrows, M, F).
+- `GALLERY_API` (abhi khali): JSON array ya `{items:[...]}` URL. Ye future admin panel ke liye hai. Fail ho to local `GALLERY` rehta hai.
+
+## 8. Baaki features
+- Inquiry form: Web3Forms par POST, `botcheck` spam trap, custom dropdown (`enhanceSelect`).
+- WhatsApp: floating button aur har trip card par pre-filled message.
+- Header scroll down par jata, scroll up par aata hai. Back-to-top button progress ring ke saath.
+- Scroll reveal animation; reduced-motion ka khayal.
+- Content protection: copy, right-click, selection, kuch shortcuts band (form fields chhod kar). Sirf deterrent hai, security nahi.
+- `sw.js`: sirf dusre domain ki images cache (max 150). Purana cache hatane ke liye `CACHE` naam badlo.
+- Footer mein `VERSION` dikhta hai.
+
+## 9. Design rules
+- Colors CSS variables mein (`:root`): green `#0E3B2E`, gold `#B8913A`, stone `#F1F4F1`. Dark theme: `html[data-theme=dark]`.
+- Urdu RTL hai: `left/right` ki jagah `inset-inline`, `margin-inline` use karo.
+- Mobile menu breakpoint 760px. Touch targets 44px (bahut chhoti screen par 40px).
+- `#hdr,#ftr{display:contents}` mat hatao, warna sticky header toot jayega.
+- CSS mein baad ke rules pehle walon ko override karte hain; badalne se pehle poori file mein selector search karo.
+
+## 10. Pending / known issues (code padh kar mile)
+1. (v14 mein fix) Contact form ab Supabase mein save karta hai, Web3Forms ki zaroorat nahi.
+2. 20 Dec 2026 ke baad koi trip nahi; naye dates add na hue to "to be announced" dikhega.
+3. Form submit ke baad `f.reset()` custom dropdown ka dikhne wala label refresh nahi karta.
+4. (v12 mein fix) "Aaj" ki date ab local time se banti hai.
+5. (v12) Online data `remote.js` mein sanitize hota hai (< > " hat jate hain, URL sirf https / media/ / images/). `js/content.js` ka data developer ka hota hai, wo sanitize nahi hota.
+6. Har page ka title aur meta description same hai (SEO).
+7. Content protection ki wajah se visitor phone number / address copy nahi kar sakta.
+
+## 11. Kaam ke baad check
+- 6 pages, English + Urdu, light + dark.
+- Mobile aur desktop width.
+- Gallery lightbox aur video, contact form, WhatsApp links.
+- Browser console mein errors.
