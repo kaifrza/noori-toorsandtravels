@@ -1,0 +1,148 @@
+name: Auto Extract ZIP & Deploy
+
+# ──────────────────────────────────────────────────────────────
+#  Kaise kaam karta hai:
+#  1. Repo ke root me jo bhi *.zip upload karo (naam me version ho, jaise v14, v15)
+#  2. Workflow sab zips me se SABSE LATEST zip chunta hai
+#  3. Usay safai se extract karta hai (andar ka wrapper folder hata ke) root me
+#  4. Purani files saaf karta hai (jo naye zip me nahi hain wo delete)
+#  5. Commit/push karta hai aur GitHub Pages par deploy kar deta hai
+#
+#  Ek baar ka setup:  Settings → Pages → Source = "GitHub Actions"
+# ──────────────────────────────────────────────────────────────
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:        # Actions tab se manually "Run workflow" bhi chal sakta hai
+
+permissions:
+  contents: write           # extracted files commit karne ke liye
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+env:
+  KEEP_ZIP: "false"         # "true" = processed zip repo me rehne do, "false" = extract ke baad delete
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ── 1. Latest zip dhundo ─────────────────────────────────
+      - name: Find latest ZIP
+        id: find
+        run: |
+          shopt -s nullglob
+          zips=(./*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "Koi zip nahi mila - sirf current files deploy hongi."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Version-aware sorting: v2 < v10 < v14
+          latest=$(printf '%s\n' "${zips[@]}" | sed 's|^\./||' | sort -V | tail -n 1)
+          echo "Zips mile: ${zips[*]}"
+          echo "Latest chuna gaya: $latest"
+          echo "found=true"    >> "$GITHUB_OUTPUT"
+          echo "zip=$latest"   >> "$GITHUB_OUTPUT"
+
+      # ── 2. Extract + root me sync ────────────────────────────
+      - name: Extract and sync to root
+        if: steps.find.outputs.found == 'true'
+        env:
+          ZIP: ${{ steps.find.outputs.zip }}
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          unzip -q -o "$ZIP" -d "$tmp"
+
+          # Junk saaf karo (Mac/Windows ka kachra)
+          rm -rf "$tmp/__MACOSX"
+          find "$tmp" \( -name '.DS_Store' -o -name 'Thumbs.db' -o -name 'desktop.ini' \) -delete
+
+          # Wrapper folder detect karo: agar zip ke andar sirf ek folder hai to usay root maano
+          src="$tmp"
+          while [ "$(find "$src" -mindepth 1 -maxdepth 1 | wc -l)" -eq 1 ] \
+                && [ -d "$(find "$src" -mindepth 1 -maxdepth 1)" ]; do
+            src=$(find "$src" -mindepth 1 -maxdepth 1)
+          done
+
+          # Safety check: website ka index.html hona chahiye
+          if [ ! -f "$src/index.html" ]; then
+            echo "::error::Zip me index.html nahi mila. Zip ka structure check karo."
+            exit 1
+          fi
+
+          # Sync: naye files copy, jo purani files zip me nahi hain unhe delete.
+          # Ye cheezein kabhi touch nahi hongi:
+          rsync -a --delete \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='*.zip' \
+            --exclude='README.md' \
+            --exclude='CNAME' \
+            --exclude='LICENSE' \
+            --exclude='.gitignore' \
+            "$src"/ ./
+
+          # Jekyll band (warna kuch folders/files ignore ho sakti hain)
+          touch .nojekyll
+
+          # Processed zip hatao (git history me wo pehle se safe hai)
+          if [ "$KEEP_ZIP" != "true" ]; then
+            rm -f ./*.zip
+          fi
+
+          rm -rf "$tmp"
+          echo "Extract complete: $ZIP"
+
+      # ── 3. Commit & push ─────────────────────────────────────
+      - name: Commit extracted site
+        if: steps.find.outputs.found == 'true'
+        env:
+          ZIP: ${{ steps.find.outputs.zip }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Koi change nahi - commit skip."
+          else
+            git commit -m "Auto-deploy: extracted ${ZIP}"
+            git push
+          fi
+
+      # ── 4. Deploy folder tayyar karo (sirf site files) ───────
+      - name: Build publish folder
+        run: |
+          mkdir _site
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='_site/' \
+            --exclude='*.zip' \
+            ./ _site/
+          echo "Publish hone wali files:"
+          find _site -type f | sort
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
