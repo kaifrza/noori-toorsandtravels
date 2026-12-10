@@ -6,7 +6,8 @@ name: Auto Extract ZIP & Deploy
 #  2. Workflow sab zips me se SABSE LATEST zip chunta hai
 #  3. Usay safai se extract karta hai (andar ka wrapper folder hata ke) root me
 #  4. Purani files saaf karta hai (jo naye zip me nahi hain wo delete)
-#  5. Commit/push karta hai aur GitHub Pages par deploy kar deta hai
+#  5. Original zip ko root se hata kar backup/ folder me rakh deta hai
+#  6. Commit/push karta hai aur GitHub Pages par deploy kar deta hai
 #
 #  Ek baar ka setup:  Settings → Pages → Source = "GitHub Actions"
 # ──────────────────────────────────────────────────────────────
@@ -26,7 +27,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  KEEP_ZIP: "false"         # "true" = processed zip repo me rehne do, "false" = extract ke baad delete
+  BACKUP_DIR: "backup"      # extract ke baad zips yahan move hote hain (site par publish nahi hota)
 
 jobs:
   deploy:
@@ -88,6 +89,7 @@ jobs:
           rsync -a --delete \
             --exclude='.git/' \
             --exclude='.github/' \
+            --exclude="${BACKUP_DIR}/" \
             --exclude='*.zip' \
             --exclude='README.md' \
             --exclude='CNAME' \
@@ -98,10 +100,12 @@ jobs:
           # Jekyll band (warna kuch folders/files ignore ho sakti hain)
           touch .nojekyll
 
-          # Processed zip hatao (git history me wo pehle se safe hai)
-          if [ "$KEEP_ZIP" != "true" ]; then
-            rm -f ./*.zip
-          fi
+          # Original zip(s) ko root se backup folder me move karo (same naam ho to overwrite)
+          mkdir -p "$BACKUP_DIR"
+          for z in ./*.zip; do
+            [ -e "$z" ] && mv -f "$z" "$BACKUP_DIR"/
+          done
+          echo "Backup me ab ye zips hain:"; ls -1 "$BACKUP_DIR"
 
           rm -rf "$tmp"
           echo "Extract complete: $ZIP"
@@ -130,6 +134,7 @@ jobs:
             --exclude='.git/' \
             --exclude='.github/' \
             --exclude='_site/' \
+            --exclude="${BACKUP_DIR}/" \
             --exclude='*.zip' \
             ./ _site/
           echo "Publish hone wali files:"
