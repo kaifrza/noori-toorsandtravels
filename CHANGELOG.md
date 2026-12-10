@@ -1,5 +1,8 @@
 # Noori Tours and Travels site: changelog
 
+## v15
+- Floating WhatsApp button made smaller (less padding, smaller text and icon); back-to-top button moved closer to match
+
 ## v14
 - Seat requests: the Contact form now saves requests to the secure online database (name, phone, people, trip). Only the admin panel can read them. Web3Forms is no longer used
 - After sending, the visitor gets a one-tap WhatsApp button to message the office

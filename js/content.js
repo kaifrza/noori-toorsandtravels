@@ -6,7 +6,7 @@ const CONTACT = {
 };
 /* ===== TRIPS: har batch ek object. Naya trip = ek object add karo. Purani date apne aap hide ho jati hai. =====
    date: "YYYY-MM-DD", price: number (INR), hotels: [{id, nights, group?}]  (id = HOTELS ka key) */
-const VERSION = "v14";
+const VERSION = "v15";
 /* ===== GALLERY: photos + videos from ANY cloud =====
    Paste the share link as url. All videos play in our own player. Supported:
    Google Drive, Dropbox, OneDrive, YouTube, Vimeo (its own player), HLS (.m3u8), and direct file links
