@@ -1,5 +1,13 @@
 # Noori Tours and Travels site: changelog
 
+## v22 (gallery videos fix)
+- FIX: videos added from the admin panel stopped playing ("This video could not be loaded"). Cause: in v21 the link filter in js/remote.js got a host allow-list (pixcdn, Google, Dropbox, YouTube, Vimeo, Wikimedia, supabase.co only). A direct video link on any other host (Cloudflare R2, Backblaze, S3, Cloudinary, GitHub, own server...) was thrown away, so the player had nothing to play. Now any https host is allowed; links stay https-only, without credentials, quotes or brackets
+- FIX: links pasted with a trailing space/new line, spaces inside, "//host" or "www." are repaired instead of dropped; http:// links are upgraded to https://
+- FIX: gallery items saved with another field name (link, video, href, file) or a single-text "mirrors" are accepted
+- NEW: each direct video link is tried without and with referrer (some hosts block one of them)
+- NEW: if a video still cannot play, the message shows the reason (unsupported format / link blocked or not public / empty link) and the host
+- Service-worker image cache bumped to `noori-img-v22`
+
 ## v21 (SEO, privacy and reliability)
 - NEW: absolute social-preview URLs, canonical URLs and TravelAgency structured data
 - NEW: `robots.txt` and XML sitemap

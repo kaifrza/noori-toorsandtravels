@@ -2,7 +2,7 @@
    Only cross-origin IMAGES are cached (hotel photos, Google Drive thumbnails, hero photo): cache-first, newest 150 kept.
    Own files (html/css/js/local images) are never cached here, so your edits show up immediately.
    To force-refresh all cached images, change CACHE to "noori-img-v2". */
-const CACHE="noori-img-v21",MAX=150;
+const CACHE="noori-img-v22",MAX=150;
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil((async()=>{
  for(const k of await caches.keys())if(k.startsWith("noori-img-")&&k!==CACHE)await caches.delete(k);

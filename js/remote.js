@@ -5,13 +5,19 @@
 var CFG={url:"https://kivtknsecelojjpcdhew.supabase.co",key:"sb_publishable_wxy8RRxTOqnAPwrZ1mRagQ_mXMFXc7C"},CK="noori_content_v1",WAIT=1500,FIRST=700;
 window.SITE={WHATSAPP:WHATSAPP,VERSION:VERSION,GALLERY_API:GALLERY_API,CFG:CFG};
 
-var URLK={url:1,poster:1,img:1,imgLocal:1,src:1,thumb:1,mirrors:1,mirror:1};
-var MEDIAHOSTS=["pixcdn.co","drive.google.com","lh3.googleusercontent.com","docs.google.com","dropbox.com","dl.dropboxusercontent.com","onedrive.live.com","1drv.ms","youtube.com","youtu.be","vimeo.com","player.vimeo.com","commons.wikimedia.org","upload.wikimedia.org"];
+var URLK={url:1,poster:1,img:1,imgLocal:1,src:1,thumb:1,mirrors:1,mirror:1,link:1,video:1,href:1,file:1};
+/* Links must be https (or a local media/ images/ file). Any https host is allowed, because videos can live on any cloud
+   (Cloudflare R2, Backblaze, S3, Cloudinary, GitHub, Supabase, your own server...). No credentials in the link, no javascript:, no quotes/brackets. */
+function fixUrl(v){
+ v=String(v).replace(/^[\s\u200b\u200e\u200f\ufeff]+|[\s\u200b\u200e\u200f\ufeff]+$/g,"");
+ if(/^\/\//.test(v))v="https:"+v;else if(/^www\./i.test(v))v="https://"+v;
+ if(/^https?:\/\//i.test(v))v=v.replace(/^http:/i,"https:").replace(/ /g,"%20").replace(/\n|\r|\t/g,"").replace(/"/g,"%22").replace(/'/g,"%27").replace(/</g,"%3C").replace(/>/g,"%3E").replace(/`/g,"%60").replace(/\\/g,"%5C");
+ return v}
 function urlOk(v){
  if(/^(?:media|images)\/[\w.\/-]+$/.test(v))return true;
- try{var u=new URL(v);return u.protocol==="https:"&&(MEDIAHOSTS.indexOf(u.hostname)>=0||u.hostname.endsWith(".googlevideo.com")||u.hostname.endsWith(".supabase.co"))}catch(e){return false}}
+ try{var u=new URL(v);return u.protocol==="https:"&&!u.username&&!u.password&&u.hostname.indexOf(".")>0}catch(e){return false}}
 function clean(v,k){
- if(typeof v==="string"){if(URLK[k])return urlOk(v)?v:"";if(k==="drive")return/^[\w-]*$/.test(v)?v:"";return v.replace(/[<>]/g,"").replace(/"/g,"”")}
+ if(typeof v==="string"){if(URLK[k]){v=fixUrl(v);return urlOk(v)?v:""}if(k==="drive")return/^[\w-]*$/.test(v)?v:"";return v.replace(/[<>]/g,"").replace(/"/g,"”")}
  if(Array.isArray(v))return v.map(function(x){return clean(x,k)});
  if(v&&typeof v==="object"){var o={};Object.keys(v).forEach(function(n){o[n]=clean(v[n],n)});return o}
  return v}

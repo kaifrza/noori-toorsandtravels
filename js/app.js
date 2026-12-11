@@ -79,10 +79,12 @@ function hotelCard(h){
 /* ---------- gallery ---------- */
 function norm(g){
  const type=g.type==="video"?"video":"image";
- const urls=[g.url||(g.drive?`https://drive.google.com/file/d/${g.drive}/view`:"")||g.src,...(g.mirrors||[])].filter(Boolean);
+ const first=g.url||g.link||g.video||g.href||g.file||(g.drive?`https://drive.google.com/file/d/${g.drive}/view`:"")||g.src;
+ const mir=[].concat(g.mirrors||g.mirror||[]);
+ const urls=[first,...mir].map(x=>String(x||"").trim()).filter(Boolean);
  const o={...g,type};
  if(type==="video"){
-  o.sources=urls.map(resolveVideo).filter(Boolean);
+  o.sources=[];urls.map(resolveVideo).filter(Boolean).forEach(s=>{o.sources.push(s);if(s.provider==="direct")o.sources.push({...s,ref:true})});
   const s0=o.sources[0]||{};
   o.thumb=g.poster||s0.thumb||s0.poster||"";o.vsrc=s0.kind==="file"?s0.src:"";
  }else{

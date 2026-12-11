@@ -22,7 +22,9 @@ function resolveVideo(u){
  if(isOneDrive(h))return{kind:"file",src:`https://api.onedrive.com/v1.0/shares/u!${b64u(u)}/root/content`,provider:"onedrive",url:u};
  const vm=u.match(/vimeo\.com\/(?:video\/)?(\d+)/);if(vm)return{kind:"embed",embed:`https://player.vimeo.com/video/${vm[1]}`,provider:"vimeo",url:u};
  if(/\.m3u8(\?|#|$)/i.test(u))return{kind:"hls",src:u,provider:"hls",url:u};
- return{kind:"file",src:u,provider:"direct",url:u};
+ let d=u;try{d=new URL(u,location.href).href}catch(e){}
+ if(location.protocol==="https:"&&/^http:\/\//i.test(d))d=d.replace(/^http:/i,"https:");
+ return{kind:"file",src:d,provider:"direct",url:u};
 }
 /* image link -> {src, thumb} */
 function resolveImage(u){
@@ -44,8 +46,10 @@ const embedFrame=(host,url)=>{host.innerHTML=`<iframe class="vp-embed" src="${ur
 function failed(host,g){
  const e=(g.sources||[]).find(s=>s.embed);
  if(e)return embedFrame(host,e.embed);
- const u=(g.sources||[])[0]?.url||"";
- host.innerHTML=`<p class="lb-err">${t("vp_err")}${u?`<br><a href="${u}" target="_blank" rel="noopener">${t("vp_open")}</a>`:""}</p>`;
+ const u=(g.sources||[])[0]?.url||g.url||g.link||g.video||g.src||"";
+ const c=g._err,why=c===4?"unsupported format: use MP4 (H.264 + AAC)":c===2?"network / link blocked or not public":c===3?"file damaged or codec not supported":!u?"empty or invalid link":"";
+ const info=[why,u?hostOf(u):""].filter(Boolean).join(" · ");
+ host.innerHTML=`<p class="lb-err">${t("vp_err")}${u?`<br><a href="${u}" target="_blank" rel="noopener">${t("vp_open")}</a>`:""}${info?`<br><small style="opacity:.6">${info}</small>`:""}</p>`;
 }
 
 /* ---------- the player ---------- */
@@ -101,8 +105,8 @@ function mountPlayer(host,g,idx=0){
   ["play","pause","ended"].forEach(e=>v.addEventListener(e,sync));
   ["timeupdate","loadedmetadata","progress","durationchange"].forEach(e=>v.addEventListener(e,upd));
   v.addEventListener("waiting",()=>ui.spin(true));["playing","canplay","seeked"].forEach(e=>v.addEventListener(e,()=>ui.spin(false)));
-  v.addEventListener("error",ui.fail);
-  const go=()=>{v.src=s.src;if(!reduce)v.play().catch(()=>{})};
+  v.addEventListener("error",()=>{g._err=v.error?v.error.code:0;ui.fail()});
+  const go=()=>{v.referrerPolicy=s.ref?"strict-origin-when-cross-origin":"no-referrer";v.src=s.src;if(!reduce)v.play().catch(()=>{})};
   if(s.kind==="hls"){
    if(v.canPlayType("application/vnd.apple.mpegurl"))go();
    else loadScript("js/vendor/hls.min.js").then(()=>{if(dead)return;if(!window.Hls||!Hls.isSupported())return ui.fail();
