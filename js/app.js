@@ -9,6 +9,11 @@ const IC=(()=>{const s=p=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true
  up:s('<path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/>'),chev:s('<path d="M6 9l6 6 6-6"/>'),
  play:s('<path d="M8 5v14l11-7z"/>'),prev:s('<path d="M15 5l-7 7 7 7"/>'),next:s('<path d="M9 5l7 7-7 7"/>'),
  pin:s('<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+ list:s('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 4.8M3.5 12l1.2 1.2L7 10.8M3.5 18l1.2 1.2L7 16.8"/>'),
+ hotel:s('<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 10h4a1 1 0 0 1 1 1v10M3 21h18M8 8h3M8 12h3M8 16h3"/>'),
+ chat:s('<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-width="2.6"/>'),
+ phone:s('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'),
+ plane:s('<path d="M21 3L3 10.5l7 2.5 2.5 7L21 3z"/><path d="M10 13l4-4"/>'),
  wa:s('<path d="M20 12a8 8 0 0 1-11.9 7L4 20.2l1.2-4A8 8 0 1 1 20 12z"/><path d="M9.2 8.6c.2 2.4 2.8 4.9 5.2 5.2l1.1-1.2-1.7-1-.8.6a4 4 0 0 1-1.7-1.7l.6-.8-1-1.7z"/>')}})();
 let lang="en", filter="all", theme;
 try{theme=localStorage.getItem("theme")}catch(e){}
@@ -16,14 +21,19 @@ if(!theme)theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light
 document.documentElement.dataset.theme=theme;
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 try{lang=localStorage.getItem("lang")||"en"}catch(e){}
-const $=s=>document.querySelector(s), t=k=>T[lang][k];
+/* Extra texts added in v16. They live here (not in T) because the online content replaces T completely. */
+const X={en:{hero_eye:"Hajj & Umrah · Wakad, Pune",pk_next:"Next departure",pk_today:"Departs today",pk_tmrw:"Departs tomorrow",pk_in:"In {n} days",call_us:"Call us",open_map:"Open in Google Maps",
+  pt:{"index.html":"Umrah Packages from Pune","packages.html":"Umrah Packages and Departure Dates","hotels.html":"Our Hotels in Makkah and Madinah","gallery.html":"Gallery: Our Guests on Umrah","about.html":"About Us","contact.html":"Contact and Seat Request"}},
+ ur:{hero_eye:"حج اور عمرہ · واکڑ، پونے",pk_next:"اگلی روانگی",pk_today:"آج روانگی",pk_tmrw:"کل روانگی",pk_in:"{n} دن میں",call_us:"کال کریں",open_map:"گوگل میپس میں کھولیں",
+  pt:{"index.html":"پونے سے عمرہ پیکیجز","packages.html":"عمرہ پیکیجز اور روانگی کی تاریخیں","hotels.html":"مکہ اور مدینہ میں ہمارے ہوٹل","gallery.html":"گیلری","about.html":"ہمارے بارے میں","contact.html":"رابطہ اور سیٹ کی درخواست"}}};
+const $=s=>document.querySelector(s), t=k=>{const v=T[lang][k];return v!==undefined?v:(X[lang][k]!==undefined?X[lang][k]:"")};
 const wa=x=>`https://wa.me/${SITE.WHATSAPP}?text=${encodeURIComponent(x)}`;
 const tel=n=>`<a href="tel:+91${n}" dir="ltr">${n}</a>`;
 const page=location.pathname.split("/").pop()||"index.html";
 const links=[["index.html","n_home"],["packages.html","n_pk"],["hotels.html","n_ht"],["gallery.html","n_gl"],["about.html","n_ab"],["contact.html","n_ct"]];
 const today=(()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())})();
 const live=()=>PACKAGES.filter(p=>p.date>=today).sort((a,b)=>a.date<b.date?-1:1);
-const fmt=d=>new Date(d+"T00:00:00").toLocaleDateString(lang==="ur"?"ur-IN":"en-IN",{day:"numeric",month:"long",year:"numeric"});
+const fmt=d=>new Date(d+"T00:00:00").toLocaleDateString(lang==="ur"?"ur-IN-u-nu-latn":"en-IN",{day:"numeric",month:"long",year:"numeric"});
 const inr=n=>"₹"+n.toLocaleString("en-IN")+"/-";
 
 $("#hdr").innerHTML=`<header><div class="wrap"><a class="logo" href="index.html"><img src="images/logo.svg" alt="Noori Tours and Travels" width="150" height="42"></a>
@@ -32,7 +42,7 @@ $("#hdr").innerHTML=`<header><div class="wrap"><a class="logo" href="index.html"
 <button class="ib burger" id="burger" aria-label="Menu" aria-expanded="false"></button></div></div></header>`;
 const ftrInfo=()=>`<p data-i18n="brand"></p><p>${CONTACT.phones.map(tel).join(" / ")}</p><p dir="ltr" style="text-align:start">${CONTACT.address}</p>`;
 $("#ftr").innerHTML=`<footer><div class="wrap"><div>${ftrInfo()}</div>
-<div>${links.map(([h,k])=>`<a href="${h}" data-i18n="${k}"></a>`).join("")}<p><small data-i18n="rights"></small> <small class="ver">${SITE.VERSION}</small></p></div></div></footer>
+<div>${links.map(([h,k])=>`<a href="${h}" data-i18n="${k}"></a>`).join("")}<p><small data-i18n="rights"></small></p></div></div></footer>
 <a class="wa" id="waFloat" target="_blank" rel="noopener">${IC.wa}<span data-i18n="wa"></span></a>
 <button class="top" id="toTop" type="button" aria-label="Back to top"><svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/></svg>${IC.up}</button>`;
 const setMenu=o=>{if(o&&window.__hdrShow)window.__hdrShow();$("#nav").classList.toggle("open",o);$("#burger").setAttribute("aria-expanded",o);$("#burger").innerHTML=o?IC.close:IC.menu};
@@ -46,17 +56,20 @@ const L2={en:{left:n=>`${n} seats left`,full:"Seats full: ask for the waiting li
  ur:{left:n=>`${n} سیٹیں باقی`,full:"سیٹیں پوری ہیں، ویٹنگ لسٹ کے لیے پوچھیں",req:"سیٹ کی درخواست",ok:"درخواست مل گئی۔ ہم جلد کال کریں گے۔",wa:"واٹس ایپ پر بھی پیغام بھیجیں",bad:"براہ کرم درست 10 ہندسوں کا موبائل نمبر لکھیں۔"}};
 const seatLine=p=>{const n=+p.seats;if(!(n>0))return"";const left=Math.max(0,n-(+p.booked||0));
  return `<p class="seat${left===0?" full":left<=5?" low":""}"><b>${left===0?L2[lang].full:L2[lang].left(left)}</b></p>`};
+const daysTo=d=>Math.round((new Date(d+"T00:00:00")-new Date(today+"T00:00:00"))/864e5);
+function pkBadge(p){const f=live()[0];
+ if(f===p)return `<span class="pk-badge nx">${t("pk_next")}</span>`;
+ const n=daysTo(p.date);
+ return `<span class="pk-badge">${n<=0?t("pk_today"):n===1?t("pk_tmrw"):t("pk_in").replace("{n}",n)}</span>`}
 function card(p){
  const d=p[lang];
- return `<article class="card"><div class="dep">${t("dep")} · ${fmt(p.date)}</div><h3>${d.name}</h3>
- <div class="price"><bdi dir="ltr">${inr(p.price)}</bdi> <small>· ${p.days} ${t("days")}</small></div>
- ${seatLine(p)}
- <p class="meta"><b>${t("fl")}:</b> <bdi>${p.flight[lang]}</bdi></p>
- <p class="meta"><b>${t("hotels")}</b></p>
- <ul class="plain">${p.hotels.map(x=>{const h=HOTELS[x.id];return `<li class="hrow"><img src="${h.img}" alt="${h.name}" width="64" height="52" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${h.imgLocal}'"><span><b>${t(h.city)}:</b> ${h.name}${x.group?` (${x.group})`:""}<br><small>${h.dist[lang]} · ${x.nights} ${t("nights")}</small></span></li>`}).join("")}</ul>
- <p class="meta"><b>${t("inc_h")}</b></p>
- <ul class="ticks">${p.inc.map(k=>`<li>${t(k)}</li>`).join("")}</ul>
- <div class="cbtns"><a class="btn gold" href="contact.html?trip=${encodeURIComponent(p.date)}">${L2[lang].req}</a><a class="btn" target="_blank" rel="noopener" href="${wa(t("wa_msg")+" "+d.name+" ("+fmt(p.date)+")")}">${t("inq")}</a></div></article>`;
+ return `<article class="card pk"><div class="pk-top"><div class="pk-row"><span class="dep">${t("dep")}</span>${pkBadge(p)}</div><h3 class="pk-date">${fmt(p.date)}</h3><p class="pk-sub">${d.name} · ${p.days} ${t("days")}</p></div>
+ <div class="pk-price"><strong dir="ltr"><bdi>${inr(p.price).replace("/-","")}</bdi></strong></div>
+ <div class="pk-body">${seatLine(p)}
+ <p class="pk-flight">${IC.plane}<span><span class="sr">${t("fl")}: </span><bdi>${p.flight[lang]}</bdi></span></p>
+ <div><p class="pk-lbl">${t("hotels")}</p><ul class="stay">${p.hotels.map(x=>{const h=HOTELS[x.id];if(!h)return"";return `<li><img src="${h.img}" alt="${h.name}" width="76" height="60" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${h.imgLocal}'"><span><span class="sc">${t(h.city)} · ${x.nights} ${t("nights")}</span><br><span class="sn">${h.name}</span>${x.group?`<span class="gp">${x.group}</span>`:""}<br><small>${h.dist[lang]}</small></span></li>`}).join("")}</ul></div>
+ <div><p class="pk-lbl">${t("inc_h")}</p><ul class="chips">${p.inc.map(k=>`<li>${t(k)}</li>`).join("")}</ul></div>
+ <div class="pk-cta"><a class="btn gold" href="contact.html?trip=${encodeURIComponent(p.date)}">${L2[lang].req}</a><a class="btn wl" target="_blank" rel="noopener" href="${wa(t("wa_msg")+" "+d.name+" ("+fmt(p.date)+")")}">${IC.wa}<span>${t("inq")}</span></a></div></div></article>`;
 }
 function hotelCard(h){
  return `<article class="card hcard"><img src="${h.img}" alt="${h.name}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${h.imgLocal}'"><div class="ci">${t(h.city)}</div><h3>${h.name}</h3><p class="meta pin">${IC.pin}<span>${h.dist[lang]}</span></p></article>`;
@@ -174,8 +187,11 @@ function render(){
   if(keep>0&&keep<s.options.length)s.selectedIndex=keep;
   const tp=new URLSearchParams(location.search).get("trip");if(tp&&!s.dataset.pre){s.dataset.pre=1;const i=live().findIndex(p=>p.date===tp);if(i>=0)s.selectedIndex=i}
   enhanceSelect(s)}
- const ph=$("#phones"); if(ph)ph.innerHTML=CONTACT.phones.map(tel).join("<br>");
- const ad=$("#addrLink"); if(ad){ad.textContent=CONTACT.address;ad.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(CONTACT.address)}
+ const ph=$("#phones"); if(ph)ph.innerHTML=CONTACT.phones.map(n=>`<a class="crow" href="tel:+91${n}" dir="ltr">${IC.phone}<span>${n}</span></a>`).join("");
+ const cb=$("#callBtn"); if(cb){cb.href="tel:+91"+(CONTACT.phones[0]||"");cb.innerHTML=IC.phone+`<span>${t("call_us")}</span>`}
+ const wb=$("#waBtn"); if(wb){wb.href=wa(t("wa_msg"));wb.innerHTML=IC.wa+`<span>${t("wa")}</span>`}
+ const at=$("#addrText"); if(at)at.textContent=CONTACT.address;
+ const mb=$("#mapBtn"); if(mb){mb.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(CONTACT.address);mb.innerHTML=IC.pin+`<span>${t("open_map")}</span>`}
 }
 function apply(){
  const h=document.documentElement;h.lang=lang;h.dir=lang==="ur"?"rtl":"ltr";
@@ -184,7 +200,8 @@ function apply(){
  $("#langBtn").textContent=lang==="en"?"اردو":"English";
  $("#waFloat").href=wa(t("wa_msg"));$("#toTop").setAttribute("aria-label",t("top"));
  const gw=$("#galWa");if(gw)gw.href=wa(t("gl_share"));
- document.title=t("brand");
+ document.querySelectorAll("[data-ic]").forEach(e=>{if(!e.firstChild)e.innerHTML=IC[e.dataset.ic]||""});
+ document.title=(X[lang].pt[page]?X[lang].pt[page]+" | ":"")+t("brand");h.dataset.version=SITE.VERSION;
  render();
 }
 const paintTheme=()=>{$("#thBtn").innerHTML=theme==="dark"?IC.sun:IC.moon};
@@ -212,10 +229,8 @@ if(f)f.onsubmit=async e=>{e.preventDefault();const st=$("#status"),L=L2[lang];st
   w.href=wa(`${t("wa_msg")} ${name}, ${trip}, ${people}`);st.appendChild(document.createElement("br"));st.appendChild(w);f.reset()}
  catch(_){st.className="err";st.textContent=t("s_err")}};
 
-// content protection (deterrent only; form fields stay usable)
-const inField=e=>e.target.closest&&e.target.closest("input,textarea,select");
-["contextmenu","selectstart","dragstart","copy","cut"].forEach(ev=>document.addEventListener(ev,e=>{if(!inField(e))e.preventDefault()}));
-document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["c","x","s","u","p","a"].includes(e.key.toLowerCase())&&!inField(e))e.preventDefault()});
+// photos and videos only: no drag-save and no long-press menu on media. Text stays selectable and copyable.
+["contextmenu","dragstart"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("img,video,.tile"))e.preventDefault()}));
 /* scroll reveal (IntersectionObserver); skipped for reduced-motion users */
 const io=("IntersectionObserver" in window&&!reduce)?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
  e.target.classList.add("in");setTimeout(()=>e.target.classList.add("done"),1100);io.unobserve(e.target)}),{threshold:.12,rootMargin:"0px 0px -6% 0px"}):null;

@@ -25,7 +25,7 @@
 
 ## 4. Files
 ```
-index.html      Home: hero, trust strip, 3 upcoming trips, why us, gallery preview (6), CTA
+index.html      Home: full-width hero, trust strip, 3 upcoming trips, why us, gallery preview (6), CTA
 packages.html   Sab upcoming trips, filter All / Umrah / Hajj
 hotels.html     HOTELS ke sab hotels
 gallery.html    Photos/videos, filter All / Photos / Videos, WhatsApp share button
@@ -38,7 +38,7 @@ js/media.js     Video/image link resolver aur custom video player
 js/app.js       Header, footer, rendering, language, theme, lightbox, form, scroll effects
 js/vendor/      hls.min.js + license
 sw.js           Cross-origin image cache
-images/         logo.svg, logo-light.svg (abhi kahin use nahi), favicon.svg, hero.jpg, hotel fallbacks
+images/         logo.svg, logo-light.svg (abhi kahin use nahi), favicon.svg, hero.jpg (fallback), og-image.jpg (WhatsApp/social preview), hotel fallbacks
 fonts/          Gulzar woff2 + license
 media/gallery/  Local media folder, README.txt (link add karne ka tareeqa)
 CHANGELOG.md    Version history
@@ -48,7 +48,7 @@ CHANGELOG.md    Version history
 1. Har HTML page mein sirf structure hai: `#hdr`, `<main>`, `#ftr`. Head mein chhota script theme pehle set karta hai.
 2. `app.js` header aur footer inject karta hai. Menu badalna ho to `links` array.
 3. `apply()` language (`lang`, `dir`) set karta hai, har `data-i18n="key"` element mein `T[lang][key]` bharta hai, `{next}` aur `{from}` replace karta hai, phir `render()`.
-4. `render()` page par jo container mile use bharta hai: `#pkgGrid`, `#galGrid`, `#galPreview`, `#hotelGrid`, `#pkgSelect`, `#phones`, `#addrLink`.
+4. `render()` page par jo container mile use bharta hai: `#pkgGrid`, `#galGrid`, `#galPreview`, `#hotelGrid`, `#pkgSelect`, `#phones`, `#callBtn`, `#waBtn`, `#addrText`, `#mapBtn`.
 5. `localStorage` keys: `lang` (`en`/`ur`), `theme` (`light`/`dark`). Theme default system setting se.
 
 ## 6. Data (`js/content.js`)
@@ -72,7 +72,7 @@ CHANGELOG.md    Version history
 Abhi: Manarat Al Misk (Makkah), Hayah Al Masi (Madinah).
 
 ### Text / translation
-Har nayi key `T.en` aur `T.ur` dono mein daalo. Dhyan: `hero_h`, `hero_p`, `t2`, `s_p` mein flight/route ya services text mein likhe hain, data se nahi aate.
+Har nayi key `T.en` aur `T.ur` dono mein daalo. Dhyan: online content `T` ko poora replace karta hai, isliye v16 ke naye texts (hero eyebrow, card badges, Call / Maps button, page titles) `js/app.js` ke `X` object mein hain; `t()` pehle `T`, phir `X` dekhta hai. Dhyan: `hero_h`, `hero_p`, `t2`, `s_p` mein flight/route ya services text mein likhe hain, data se nahi aate.
 
 ### Live content (v12, Supabase)
 - Admin panel (alag app, `noori-admin`) content ko Supabase table `site_content` mein publish karta hai. Website sirf padhti hai (public key, RLS se read-only).
@@ -96,15 +96,22 @@ Har nayi key `T.en` aur `T.ur` dono mein daalo. Dhyan: `hero_h`, `hero_p`, `t2`,
 - `GALLERY_API` (abhi khali): JSON array ya `{items:[...]}` URL. Ye future admin panel ke liye hai. Fail ho to local `GALLERY` rehta hai.
 
 ## 8. Baaki features
-- Inquiry form: Web3Forms par POST, `botcheck` spam trap, custom dropdown (`enhanceSelect`).
+- Inquiry form: Supabase `submit_seat_request` ko POST, `botcheck` spam trap, custom dropdown (`enhanceSelect`).
 - WhatsApp: floating button aur har trip card par pre-filled message.
 - Header scroll down par jata, scroll up par aata hai. Back-to-top button progress ring ke saath.
 - Scroll reveal animation; reduced-motion ka khayal.
-- Content protection: copy, right-click, selection, kuch shortcuts band (form fields chhod kar). Sirf deterrent hai, security nahi.
+- Photos/videos: drag-save aur long-press menu band (sirf deterrent). Text select aur copy ho sakta hai (v16).
 - `sw.js`: sirf dusre domain ki images cache (max 150). Purana cache hatane ke liye `CACHE` naam badlo.
-- Footer mein `VERSION` dikhta hai.
+- `VERSION` footer mein nahi dikhta (v16); `<html data-version>` mein hai, DevTools se dekh sakte ho.
+- Package card (v16): date heading, bada price, "Next departure" / "In N days" badge, hotel rows (group gold pill), inclusions chips, ek main button + WhatsApp.
+- Home hero (v16, mobile reworked in v17: photo on top fading into green, text below): full-width Kaaba photo (Wikimedia link, `?width=1600`), credit text hata diya; online photo fail ho to `images/hero.jpg`.
+- Har page ka alag title (`X.pt` + HTML) aur meta description; Open Graph tags HTML head mein.
 
 ## 9. Design rules
+- **Type scale (mobile, v18)**: har cheez ka ek role hai, naya element banao to wahi size lo. h1 = page title (inner pages 2rem, home hero ~2.1-2.4rem) | h2 = section title 1.6rem | h3 = card / item title 1.25rem (trip ki date bhi isi size mein) | `.sub` = h2 ke neeche ek line intro .98rem | label = chhota uppercase tag .74rem (`.dep .pk-lbl .sc .eyebrow .ci .trust b`) | price = figure 1.9rem. Urdu mein sizes thode chhote (h2 1.45rem, h3 1.15rem) aur labels uppercase/letter-spacing ke bina. Section padding 44px. Desktop sizes abhi purane hain (baad mein isi scale par laane hain).
+- **Urdu text centering (v18)**: Gulzar font ka ink box mein upar baith jata tha (buttons, pills, badges). `css/style.css` ke `@font-face` mein `ascent-override:170%; descent-override:100%` laga hai, isse sab jagah ek saath theek hota hai (Chrome/Android/Firefox). Agar iPhone Safari mein ab bhi thoda upar dikhe to Safari ke liye alag padding-fix chahiye.
+- Urdu mein tareekh ke digits Latin hain (`ur-IN-u-nu-latn`) taaki price, din aur tareekh ek jaise dikhein.
+- Inclusions: 2-column barabar tiles (`.chips`), tick icon + text.
 - Colors CSS variables mein (`:root`): green `#0E3B2E`, gold `#B8913A`, stone `#F1F4F1`. Dark theme: `html[data-theme=dark]`.
 - Urdu RTL hai: `left/right` ki jagah `inset-inline`, `margin-inline` use karo.
 - Mobile menu breakpoint 760px. Touch targets 44px (bahut chhoti screen par 40px).
@@ -117,8 +124,10 @@ Har nayi key `T.en` aur `T.ur` dono mein daalo. Dhyan: `hero_h`, `hero_p`, `t2`,
 3. Form submit ke baad `f.reset()` custom dropdown ka dikhne wala label refresh nahi karta.
 4. (v12 mein fix) "Aaj" ki date ab local time se banti hai.
 5. (v12) Online data `remote.js` mein sanitize hota hai (< > " hat jate hain, URL sirf https / media/ / images/). `js/content.js` ka data developer ka hota hai, wo sanitize nahi hota.
-6. Har page ka title aur meta description same hai (SEO).
-7. Content protection ki wajah se visitor phone number / address copy nahi kar sakta.
+6. (v16 mein fix) Har page ka alag title aur description.
+7. (v16 mein fix) Phone number / address ab copy ho sakta hai.
+8. `og:image` abhi relative path (`images/og-image.jpg`) hai. WhatsApp preview ke liye full URL chahiye (`https://<domain>/images/og-image.jpg`); site ka live domain milte hi 6 HTML pages mein badalna hai. `og:url` aur canonical bhi tab add karo.
+9. Contact page par Google Maps embed nahi hai (pin sahi nahi aaya to bura lagta hai). Office ka exact Maps link milne par add karna hai.
 
 ## 11. Kaam ke baad check
 - 6 pages, English + Urdu, light + dark.

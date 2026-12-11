@@ -1,5 +1,27 @@
 # Noori Tours and Travels site: changelog
 
+## v18 (mobile)
+- FIX: Urdu text sat too high inside buttons, badges, group pills and inclusion boxes. Fixed at the font level (Gulzar ascent/descent override), so every Urdu button, pill and tab is centred
+- Inclusions are now a tidy 2-column grid of equal tiles (tick + text) instead of ragged pills
+- One type scale for the whole site (mobile): section title 1.6rem (was 2.2rem, which looked too big), card/item title 1.25rem, intro line .98rem, small labels .74rem, price 1.9rem. Section spacing tightened. Urdu has its own slightly smaller sizes
+- Urdu dates now use the same Latin digits as price and days (were Urdu-script digits)
+- Hotel distance text no longer leaves a single word alone on the last line
+
+## v17 (mobile only)
+- Mobile hero: photo now shows clearly at the top and fades into green; heading, text and buttons sit on solid green (no more dark murky photo behind the text). Buttons are equal width. Heading slightly smaller so it fits in 3-4 lines
+- Mobile trust strip: three compact columns (label above value) instead of three stacked lines
+- "Why travel with us" (home page): each point is a card with an SVG icon (checklist, hotel, chat)
+- Desktop layout not touched (comes later)
+
+## v16
+- Home hero: full-width Kaaba photo with dark overlay and text on top (photo still linked online, fallback images/hero.jpg); Wikimedia credit text removed
+- Package cards redesigned: departure date as heading, big price, badge ("Next departure" on the first trip, "In N days" on others), Madinah/Makkah rows with gold group pill, inclusions as compact chips, one main "Request a seat" button and a quiet WhatsApp button
+- Contact page: Call and WhatsApp buttons, each phone number as a tappable row, address with "Open in Google Maps" button
+- Each page now has its own title and description (English and Urdu titles); Open Graph / Twitter tags and images/og-image.jpg for link previews
+- Text is selectable and copyable again (phone numbers, address); only photo/video drag-save and long-press menu stay blocked
+- Version number no longer shown in the footer (kept in <html data-version>)
+- New texts live in the X object in js/app.js (online content replaces T completely)
+
 ## v15
 - Floating WhatsApp button made smaller (less padding, smaller text and icon); back-to-top button moved closer to match
 
