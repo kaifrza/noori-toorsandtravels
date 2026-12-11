@@ -42,9 +42,13 @@ $("#hdr").innerHTML=`<header><div class="wrap"><a class="logo" href="index.html"
 <nav id="nav">${links.map(([h,k])=>`<a href="${h}" data-i18n="${k}" ${h===page?'class="on" aria-current="page"':''}></a>`).join("")}</nav>
 <div class="hctl"><button class="lang" id="langBtn"></button><button class="ib" id="thBtn" aria-label="Theme"></button>
 <button class="ib burger" id="burger" aria-label="Menu" aria-expanded="false"></button></div></div></header>`;
-const ftrInfo=()=>`<p data-i18n="brand"></p><p>${CONTACT.phones.map(tel).join(" / ")}</p><p dir="ltr" style="text-align:start">${CONTACT.address}</p>`;
-$("#ftr").innerHTML=`<footer><div class="wrap"><div>${ftrInfo()}</div>
-<div>${links.map(([h,k])=>`<a href="${h}" data-i18n="${k}"></a>`).join("")}<p><small data-i18n="rights"></small></p></div></div></footer>
+const ftrContact=()=>`<ul class="f-phones">${CONTACT.phones.map(n=>`<li><a href="tel:+91${n}" dir="ltr">${IC.phone}<span>${n}</span></a></li>`).join("")}</ul>
+ <p class="f-addr" dir="ltr">${IC.pin}<span>${CONTACT.address}</span></p>
+ <a class="f-map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.address)}"><span data-i18n="open_map"></span></a>`;
+$("#ftr").innerHTML=`<footer><div class="wrap f-in">
+ <div class="f-brand"><p class="f-name" data-i18n="brand"></p><p class="f-tag" data-i18n="tag"></p></div>
+ <div class="f-contact" id="ftrContact">${ftrContact()}</div></div>
+ <div class="f-bar"><div class="wrap"><small>© <span id="fYear">${new Date().getFullYear()}</span> <span data-i18n="brand"></span>. <span data-i18n="rights"></span></small></div></div></footer>
 <a class="wa" id="waFloat" target="_blank" rel="noopener">${IC.wa}<span data-i18n="wa"></span></a>
 <button class="top" id="toTop" type="button" aria-label="Back to top"><svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/></svg>${IC.up}</button>`;
 const setMenu=o=>{if(o&&window.__hdrShow)window.__hdrShow();$("#nav").classList.toggle("open",o);$("#burger").setAttribute("aria-expanded",o);$("#burger").innerHTML=o?IC.close:IC.menu};
@@ -69,8 +73,8 @@ function card(p){
  <div class="pk-price"><strong dir="ltr"><bdi>${inr(p.price).replace("/-","")}</bdi></strong></div>
  <div class="pk-body">${seatLine(p)}
  <p class="pk-flight">${IC.plane}<span><span class="sr">${t("fl")}: </span><bdi>${p.flight[lang]}</bdi></span></p>
- <div><p class="pk-lbl">${t("hotels")}</p><ul class="stay">${p.hotels.map(x=>{const h=HOTELS[x.id];if(!h)return"";return `<li><img src="${h.img}" alt="${h.name}" width="76" height="60" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${h.imgLocal}'"><span><span class="sc">${t(h.city)} · ${x.nights} ${t("nights")}</span><br><span class="sn">${h.name}</span>${x.group?`<span class="gp">${x.group}</span>`:""}<br><small>${h.dist[lang]}</small></span></li>`}).join("")}</ul></div>
- <div><p class="pk-lbl">${t("inc_h")}</p><ul class="chips">${p.inc.map(k=>`<li>${t(k)}</li>`).join("")}</ul></div>
+ <div><p class="pk-lbl">${t("hotels")}</p><ul class="stay">${p.hotels.map(x=>{const h=HOTELS[x.id];if(!h)return"";return `<li><img src="${h.img}" alt="${h.name}" width="92" height="70" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${h.imgLocal}'"><span class="hi"><span class="sc">${t(h.city)} · ${x.nights} ${t("nights")}</span><span class="sn">${h.name}</span>${x.group?`<span class="gp">${x.group}</span>`:""}<small>${h.dist[lang]}</small></span></li>`}).join("")}</ul></div>
+ <div><p class="pk-lbl">${t("inc_h")}</p><ul class="chips">${p.inc.map(k=>{const x=t(k);return `<li${x.length>30?' class="wide"':""}>${x}</li>`}).join("")}</ul></div>
  <div class="pk-cta"><a class="btn gold" href="contact.html?trip=${encodeURIComponent(p.date)}">${L2[lang].req}</a><a class="btn wl" target="_blank" rel="noopener" href="${wa(t("wa_msg")+" "+d.name+" ("+fmt(p.date)+")")}">${IC.wa}<span>${t("inq")}</span></a></div></div></article>`;
 }
 function hotelCard(h){
@@ -275,7 +279,7 @@ apply();reveal();
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 /* called by remote.js when newer online content arrives after the page is already showing */
-window.__refresh=()=>{GAL=GALLERY.map(norm);const d=$("#ftr footer .wrap>div");if(d)d.innerHTML=ftrInfo();const v=$("#ftr .ver");if(v)v.textContent=SITE.VERSION;apply()};
+window.__refresh=()=>{GAL=GALLERY.map(norm);const d=$("#ftrContact");if(d)d.innerHTML=ftrContact();const v=$("#ftr .ver");if(v)v.textContent=SITE.VERSION;apply()};
 
 /* ---------- v19: page changes without reload (SPA-style). Header, footer, language and theme stay; only <main> is swapped.
    Pages are prefetched, the address bar shows clean URLs (no .html). Any failure falls back to a normal page load. ---------- */

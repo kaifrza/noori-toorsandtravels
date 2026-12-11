@@ -1,5 +1,18 @@
 # Noori Tours and Travels site: changelog
 
+## v25 (inclusions always in 2 columns)
+- FIX: on phones 360 px wide or narrower, package inclusions fell back to one column and left the right half empty. Now they stay in 2 equal columns on every width (down to 320 px); font and padding shrink a little on very small screens
+- Safety for long text: a long inclusion wraps inside its column (words are never cut off or pushed outside the card); an inclusion longer than about 30 characters automatically takes the full row, and short ones fill the gaps around it
+
+## v24 (footer slimmed down, hotel row gap)
+- Footer is now short and clean: name + tagline, phone numbers as small pills, address, "Open in Google Maps" link, copyright line. Removed from the footer: Quick links (the header already has navigation), the logo (already in the header) and the WhatsApp button (the floating button is on every page). The footer is roughly a third of its v23 height on phones
+- FIX: package card: a hotel with a group pill (e.g. Haya Group) no longer shows a large empty gap between the pill and the distance line. Cause: a leftover line break plus the tall Urdu line height. The hotel text is now a tight stack (city/nights, name, group pill, distance)
+
+## v23 (package card balance + new footer)
+- FIX: package card: the 8 inclusion tiles (2-column boxes, about 200 px) outweighed the 2 hotels. Now hotels are the focus (bigger 92x70 photo, framed row, larger hotel name) and inclusions are a quiet, compact checklist in one soft panel (about half the height, no boxes, smaller muted text). All 8 inclusions stay visible
+- NEW: footer redesigned: gold top line; logo, tagline and a short about text; Quick links column; Contact column with tappable phone numbers, address, WhatsApp and Google Maps buttons; bottom bar with (c) year and brand. Works in English and Urdu (RTL) and light/dark theme; on phones it collapses to one column
+- New texts live in the X object in js/app.js (f_about, f_links, f_contact, f_wa, f_made)
+
 ## v22 (gallery videos fix)
 - FIX: videos added from the admin panel stopped playing ("This video could not be loaded"). Cause: in v21 the link filter in js/remote.js got a host allow-list (pixcdn, Google, Dropbox, YouTube, Vimeo, Wikimedia, supabase.co only). A direct video link on any other host (Cloudflare R2, Backblaze, S3, Cloudinary, GitHub, own server...) was thrown away, so the player had nothing to play. Now any https host is allowed; links stay https-only, without credentials, quotes or brackets
 - FIX: links pasted with a trailing space/new line, spaces inside, "//host" or "www." are repaired instead of dropped; http:// links are upgraded to https://

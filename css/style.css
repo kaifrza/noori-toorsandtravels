@@ -488,3 +488,61 @@ html[data-theme=dark]{--sk1:#1a2b23;--sk2:#2b4235}
 .sk-img{height:150px;border-radius:6px}.sk-l{height:14px}.sk-l.w60{width:60%}.sk-l.w80{width:80%}.sk-btn{height:44px;border-radius:999px;margin-top:6px}
 .sk-hero .sk{background:linear-gradient(90deg,rgba(255,255,255,.1) 25%,rgba(255,255,255,.24) 50%,rgba(255,255,255,.1) 75%) 0 0/200% 100%}
 .sk-card{gap:14px;pointer-events:none}
+
+/* =====================================================================
+   v23: package card hierarchy (hotels first, inclusions quiet) + new footer
+   ===================================================================== */
+/* hotels = the visual focus of the card: bigger photo, framed row */
+.card ul.stay{gap:10px}
+.stay li{gap:12px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);align-items:center}
+.stay img{width:92px;height:70px;border-radius:8px}
+.stay .sn{font-size:1.02rem;line-height:1.3}
+
+/* inclusions = compact, quiet checklist (no boxes) */
+.pk-body .pk-lbl{margin-bottom:6px}
+.card.pk ul.chips{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;padding:12px 14px;border-radius:12px;background:rgba(14,59,46,.045)}
+html[data-theme=dark] .card.pk ul.chips{background:rgba(255,255,255,.05)}
+.card.pk .chips li{min-height:0;padding:0;border-radius:0;background:none;gap:7px;align-items:flex-start;font-size:.82rem;line-height:1.35;color:var(--mute)}
+html[data-theme=dark] .card.pk .chips li{background:none}
+.card.pk .chips li::before{width:13px;height:13px;margin-top:2px}
+html[lang=ur] .card.pk .chips li{line-height:1.75;font-size:.84rem}
+@media(max-width:360px){.stay img{width:80px;height:62px}}
+
+/* hotel row: tidy stack, no stray gaps (group pill sits right under the name) */
+.stay .hi{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.stay .hi>*{line-height:1.35}
+.stay .sc{display:block}
+.stay .gp{margin:1px 0 0;padding:2px 10px;line-height:1.4;align-self:flex-start}
+.stay small{display:block;font-size:.82rem;line-height:1.4;margin:0}
+html[lang=ur] .stay .hi{gap:2px}
+html[lang=ur] .stay .hi>.sc,html[lang=ur] .stay .hi>.sn{line-height:1.6}
+html[lang=ur] .stay small{line-height:1.7}
+html[lang=ur] .stay .gp{line-height:1.5}
+
+/* footer: short and clean (brand, contact, copyright) */
+footer{padding:0;background:var(--green);color:#cfe0d8;font-size:.92rem;border-top:3px solid var(--gold)}
+footer .wrap.f-in{display:grid;grid-template-columns:1fr 1.3fr;gap:20px 40px;align-items:start;padding-block:26px 20px;flex-wrap:nowrap}
+footer .f-in>div{display:block;min-width:0}
+.f-name{font-family:var(--head);font-size:1.35rem;font-weight:700;color:#fff;line-height:1.25}
+html[lang=ur] .f-name{line-height:1.8;font-size:1.2rem}
+.f-tag{margin-top:2px;color:#ebc56b;font-size:.92rem;line-height:1.4}
+html[lang=ur] .f-tag{line-height:1.8}
+.f-phones{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.f-phones a{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.08);color:#fff;text-decoration:none;font-weight:600;font-size:.9rem;line-height:1.3;transition:background .2s}
+.f-phones a:hover,.f-phones a:focus-visible{background:rgba(255,255,255,.16)}
+.f-phones .ic,.f-addr .ic{flex:none;width:15px;height:15px;color:#ebc56b}
+.f-addr{display:flex;gap:8px;align-items:flex-start;line-height:1.5;font-size:.88rem;opacity:.9;margin:0 0 6px}
+.f-addr .ic{margin-top:3px}
+.f-map{display:inline-block;color:#ebc56b;font-size:.88rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.f-map:hover,.f-map:focus-visible{color:#fff}
+.f-bar{border-top:1px solid rgba(255,255,255,.14)}
+.f-bar .wrap{padding-block:12px;font-size:.8rem;opacity:.8;text-align:center}
+@media(max-width:700px){footer .wrap.f-in{grid-template-columns:1fr;gap:14px;padding-block:22px 16px}
+ .f-bar .wrap{padding-bottom:64px}}
+
+/* v25: inclusions always 2 columns (even on 320-360px phones); long text wraps, very long items span the full row */
+.card.pk ul.chips{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:6px 12px}
+.card.pk .chips li{min-width:0;overflow-wrap:break-word;hyphens:auto}
+.card.pk .chips li.wide{grid-column:1/-1}
+@media(max-width:380px){.card.pk ul.chips{padding:10px 12px;gap:6px 10px}.card.pk .chips li{font-size:.8rem;gap:6px}html[lang=ur] .card.pk .chips li{font-size:.82rem}}
+@media(max-width:330px){.card.pk ul.chips{padding:9px 10px;gap:6px 8px}.card.pk .chips li{font-size:.73rem;gap:5px}.card.pk .chips li::before{width:11px;height:11px}html[lang=ur] .card.pk .chips li{font-size:.78rem}}
