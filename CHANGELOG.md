@@ -1,5 +1,21 @@
 # Noori Tours and Travels site: changelog
 
+## v20 (refresh 404 fix + loading skeleton)
+- FIX: refreshing a page that showed a clean URL (/about) could give a 404 on hosts that do not serve extensionless URLs. Now the site tests the host once per visit: clean URLs are used only if the host serves them (directly, or through the new 404.html); otherwise the address bar keeps the page name (packages.html) so refresh always works
+- NEW: 404.html. Redirects /about, /packages ... to the real page, and shows a branded "page not found" screen for anything else
+- NEW: loading skeleton. (1) First visit: shimmer layout (header, hero, cards) while the site starts, instead of a blank screen. (2) Page change on a slow network: if a page takes longer than 160 ms, a skeleton of hero and cards shows until it arrives. (3) Hotel, trip and gallery photos show a shimmer until they finish loading
+- Skeleton colours follow light/dark theme (--sk1, --sk2)
+- Pages and footer fade in softly after start
+
+## v19 (page changes without reload)
+- NEW: moving between pages no longer reloads the site. Header, footer, language and theme stay in place; only the page content (<main>) is swapped, with a short fade (browser View Transition where supported)
+- NEW: pages are prefetched (on touch/hover and once the browser is idle; skipped when Data Saver is on), so the switch is instant
+- NEW: address bar shows clean URLs: /packages, /about, /contact?trip=..., and the home page as the site root. Direct visits to /about.html are cleaned up to /about. The real files are still *.html, so it works on GitHub Pages with no setup
+- Back/forward buttons work; if anything fails (offline, fetch error) the link just opens as a normal page
+- Faster first paint: the "wait for fonts" safety limit lowered from 800 ms to 400 ms
+- FIX: after sending the contact form, the trip dropdown label now resets with the form (known issue #3)
+- Code: tab filters and the contact form are bound by bindPage() in js/app.js, called again after every page swap
+
 ## v18 (mobile)
 - FIX: Urdu text sat too high inside buttons, badges, group pills and inclusion boxes. Fixed at the font level (Gulzar ascent/descent override), so every Urdu button, pill and tab is centred
 - Inclusions are now a tidy 2-column grid of equal tiles (tick + text) instead of ragged pills

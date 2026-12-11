@@ -321,9 +321,20 @@ img,video,iframe{max-width:100%}
 @media(max-height:480px){.vp-ytbox,.vp-embed{max-height:calc(100dvh - 110px)}}
 
 /* no half-built page: stay hidden until text and layout are ready (set in <head>, cleared by app.js) */
-html.boot body{opacity:0}
-body{transition:opacity .25s ease}
+html.boot body>*{visibility:hidden}
 html.boot *{transition:none!important;animation:none!important}
+/* first-load skeleton: drawn in CSS while html.boot is set, so the first visit never shows a blank screen */
+html.boot body::before{content:"";position:fixed;inset:0;z-index:50;background:
+ linear-gradient(var(--green),var(--green)) 0 0/100% 64px no-repeat,
+ linear-gradient(var(--green),var(--green)) 0 64px/100% 36vh no-repeat,
+ linear-gradient(var(--sk1),var(--sk1)) 20px calc(64px + 36vh + 28px)/55% 24px no-repeat,
+ linear-gradient(var(--sk1),var(--sk1)) 20px calc(64px + 36vh + 66px)/calc(100% - 40px) 14px no-repeat,
+ linear-gradient(var(--sk1),var(--sk1)) 20px calc(64px + 36vh + 92px)/70% 14px no-repeat,
+ linear-gradient(var(--sk1),var(--sk1)) 20px calc(64px + 36vh + 128px)/calc(100% - 40px) 210px no-repeat,var(--stone)}
+html.boot body::after{content:"";position:fixed;inset:0;z-index:51;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.26) 50%,transparent 65%) 0 0/250% 100%;animation:bootsh 1.3s linear infinite}
+html[data-theme=dark].boot body::after{background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.08) 50%,transparent 65%) 0 0/250% 100%}
+@keyframes bootsh{from{background-position:150% 0}to{background-position:-100% 0}}
+html:not(.boot) main,html:not(.boot) footer{animation:pgIn .3s ease}
 
 /* seats + request buttons */
 .seat{margin:8px 0 0;font-size:.95rem}.seat b{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(27,122,75,.12);color:#1b7a4b}
@@ -457,3 +468,20 @@ html[lang=ur] .chips li{line-height:1.7}
  .dep,.pk-lbl,.stay .sc,.eyebrow,.trust b,.hcard .ci{font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
  html[lang=ur] .dep,html[lang=ur] .pk-lbl,html[lang=ur] .stay .sc,html[lang=ur] .eyebrow,html[lang=ur] .trust b,html[lang=ur] .hcard .ci{letter-spacing:0;text-transform:none;font-size:.82rem}
 }
+
+/* v19: page change without reload */
+@keyframes pgIn{from{opacity:0}to{opacity:1}}
+main.enter{animation:pgIn2 .26s ease}@keyframes pgIn2{from{opacity:0}to{opacity:1}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+
+/* loading skeleton (v20): shimmer blocks for pages and images */
+:root{--sk1:#e1e8e3;--sk2:#f4f7f5}
+html[data-theme=dark]{--sk1:#1a2b23;--sk2:#2b4235}
+@keyframes skm{to{background-position:-200% 0}}
+.sk,.hcard img:not(.ld),.stay img:not(.ld),.tile img:not(.ld){background:linear-gradient(90deg,var(--sk1) 25%,var(--sk2) 50%,var(--sk1) 75%) 0 0/200% 100%;animation:skm 1.3s linear infinite}
+.hcard img:not(.ld),.stay img:not(.ld),.tile img:not(.ld){color:transparent}
+.sk{display:block;border-radius:8px}
+.sk-h{height:2.2rem;width:min(70%,420px);margin-bottom:16px}.sk-p{height:1rem;width:min(90%,520px)}
+.sk-img{height:150px;border-radius:6px}.sk-l{height:14px}.sk-l.w60{width:60%}.sk-l.w80{width:80%}.sk-btn{height:44px;border-radius:999px;margin-top:6px}
+.sk-hero .sk{background:linear-gradient(90deg,rgba(255,255,255,.1) 25%,rgba(255,255,255,.24) 50%,rgba(255,255,255,.1) 75%) 0 0/200% 100%}
+.sk-card{gap:14px;pointer-events:none}

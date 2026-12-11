@@ -29,7 +29,9 @@ const X={en:{hero_eye:"Hajj & Umrah · Wakad, Pune",pk_next:"Next departure",pk_
 const $=s=>document.querySelector(s), t=k=>{const v=T[lang][k];return v!==undefined?v:(X[lang][k]!==undefined?X[lang][k]:"")};
 const wa=x=>`https://wa.me/${SITE.WHATSAPP}?text=${encodeURIComponent(x)}`;
 const tel=n=>`<a href="tel:+91${n}" dir="ltr">${n}</a>`;
-const page=location.pathname.split("/").pop()||"index.html";
+const PAGES=["index","packages","hotels","gallery","about","contact"];
+const pageOf=u=>{const s=(new URL(u,location.href).pathname.split("/").pop()||"index").replace(/\.html$/,"");return PAGES.indexOf(s)>-1?s+".html":null};
+let page=pageOf(location.href)||"index.html";
 const links=[["index.html","n_home"],["packages.html","n_pk"],["hotels.html","n_ht"],["gallery.html","n_gl"],["about.html","n_ab"],["contact.html","n_ct"]];
 const today=(()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())})();
 const live=()=>PACKAGES.filter(p=>p.date>=today).sort((a,b)=>a.date<b.date?-1:1);
@@ -210,6 +212,7 @@ $("#thBtn").onclick=()=>{theme=theme==="dark"?"light":"dark";const r=document.do
  try{localStorage.setItem("theme",theme)}catch(e){}paintTheme();const b=$("#thBtn");b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin")};
 $("#langBtn").onclick=()=>{const m=$("main");m.classList.add("fade");
  setTimeout(()=>{lang=lang==="en"?"ur":"en";try{localStorage.setItem("lang",lang)}catch(e){}apply();reveal();m.classList.remove("fade")},reduce?0:180)};
+function bindPage(){
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;
  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
 const f=$("#inq");
@@ -226,8 +229,10 @@ if(f)f.onsubmit=async e=>{e.preventDefault();const st=$("#status"),L=L2[lang];st
   if(!r.ok)throw 0;
   st.className="ok";st.textContent=L.ok+" ";
   const w=document.createElement("a");w.className="btn ghost wabtn";w.target="_blank";w.rel="noopener";w.textContent=L.wa;
-  w.href=wa(`${t("wa_msg")} ${name}, ${trip}, ${people}`);st.appendChild(document.createElement("br"));st.appendChild(w);f.reset()}
+  w.href=wa(`${t("wa_msg")} ${name}, ${trip}, ${people}`);st.appendChild(document.createElement("br"));st.appendChild(w);f.reset();const ps=$("#pkgSelect");if(ps)enhanceSelect(ps)}
  catch(_){st.className="err";st.textContent=t("s_err")}};
+}
+bindPage();
 
 // photos and videos only: no drag-save and no long-press menu on media. Text stays selectable and copyable.
 ["contextmenu","dragstart"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest("img,video,.tile"))e.preventDefault()}));
@@ -266,5 +271,60 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.s
 
 /* called by remote.js when newer online content arrives after the page is already showing */
 window.__refresh=()=>{GAL=GALLERY.map(norm);const d=$("#ftr footer .wrap>div");if(d)d.innerHTML=ftrInfo();const v=$("#ftr .ver");if(v)v.textContent=SITE.VERSION;apply()};
+
+/* ---------- v19: page changes without reload (SPA-style). Header, footer, language and theme stay; only <main> is swapped.
+   Pages are prefetched, the address bar shows clean URLs (no .html). Any failure falls back to a normal page load. ---------- */
+history.scrollRestoration="manual";
+let CLEAN=false;const ckey="noori_clean:"+location.pathname.replace(/[^\/]*$/,"");
+try{CLEAN=localStorage.getItem(ckey)==="1"}catch(e){}
+/* Clean URLs (/about) are used only when this host can serve them on refresh (directly, or through 404.html). Otherwise the .html name stays, so a refresh never gives a 404. */
+const cleanOf=(file,search,hash)=>(file==="index.html"?"./":CLEAN?file.replace(/\.html$/,""):file)+(search||"")+(hash||"");
+const PC=new Map();
+const getPage=file=>{if(!PC.has(file))PC.set(file,fetch(file).then(r=>{if(!r.ok)throw 0;return r.text()}).catch(e=>{PC.delete(file);throw e}));return PC.get(file)};
+const internal=a=>{if(!a||!a.href||a.target==="_blank"||a.hasAttribute("download"))return null;
+ const u=new URL(a.href,location.href);if(u.origin!==location.origin)return null;const file=pageOf(u.href);return file?{file,u}:null};
+const setNav=()=>document.querySelectorAll("#nav a").forEach(a=>{const on=pageOf(a.href)===page;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+let navId=0,shownSearch=location.search;
+const tidy=()=>{if(CLEAN&&/\.html$/.test(location.pathname)){history.replaceState(null,"",cleanOf(page,location.search,location.hash));shownSearch=location.search}};
+const probe=()=>fetch("hotels",{cache:"no-store"}).then(r=>r.text().then(h=>r.ok?h.indexOf('id="hotelGrid"')>-1:h.indexOf('name="noori-404"')>-1)).then(ok=>{CLEAN=ok;try{localStorage.setItem(ckey,ok?"1":"0")}catch(e){}tidy()}).catch(()=>{});
+/* loading skeleton shown if a page takes longer than 160 ms to arrive (slow network) */
+const SK='<div class="hero inner sk-hero" aria-hidden="true"><div class="wrap"><i class="sk sk-h"></i><i class="sk sk-p"></i></div></div><section aria-hidden="true"><div class="wrap"><div class="grid">'+'<div class="card sk-card"><i class="sk sk-img"></i><i class="sk sk-l w60"></i><i class="sk sk-l"></i><i class="sk sk-l w80"></i><i class="sk sk-btn"></i></div>'.repeat(3)+'</div></div></section>';
+document.addEventListener("load",e=>{if(e.target&&e.target.tagName==="IMG")e.target.classList.add("ld")},true);
+async function go(u,push){
+ const file=pageOf(u.href),id=++navId;let html;
+ const skT=setTimeout(()=>{const m=$("main");if(id===navId&&m){m.classList.remove("enter");m.innerHTML=SK;scrollTo(0,0)}},160);
+ try{html=await getPage(file)}catch(e){clearTimeout(skT);location.href=u.href;return}
+ clearTimeout(skT);
+ if(id!==navId)return;
+ const doc=new DOMParser().parseFromString(html,"text/html"),nm=doc.querySelector("main");
+ if(!nm){location.href=u.href;return}
+ const vt=document.startViewTransition&&!reduce;
+ const swap=()=>{
+  if(lb&&lb.classList.contains("open"))closeLB();
+  const m=$("main");m.innerHTML=nm.innerHTML;m.classList.remove("fade","enter");
+  page=file;filter="all";
+  if(push)history.pushState(null,"",cleanOf(file,u.search,u.hash));
+  shownSearch=location.search;
+  const md=doc.querySelector('meta[name="description"]'),cd=document.querySelector('meta[name="description"]');if(md&&cd)cd.content=md.content;
+  setNav();bindPage();apply();reveal();
+  scrollTo(0,0);if(window.__hdrShow)window.__hdrShow();
+  if(!vt){void m.offsetWidth;m.classList.add("enter")}};
+ if(vt)document.startViewTransition(swap);else swap();
+}
+document.addEventListener("click",e=>{
+ if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const r=internal(e.target.closest&&e.target.closest("a[href]"));if(!r)return;
+ const same=r.file===page&&r.u.search===location.search;
+ if(same&&r.u.hash)return;
+ e.preventDefault();
+ if(same){scrollTo({top:0,behavior:reduce?"auto":"smooth"});return}
+ go(r.u,true)});
+addEventListener("popstate",()=>{const f=pageOf(location.href);if(!f){location.reload();return}
+ if(f===page&&location.search===shownSearch)return;go(new URL(location.href),false)});
+{const pre=a=>{const r=internal(a);if(r&&r.file!==page)getPage(r.file).catch(()=>{})};
+ ["pointerover","touchstart","focusin"].forEach(ev=>document.addEventListener(ev,e=>pre(e.target.closest&&e.target.closest("a[href]")),{passive:true}));
+ const sd=navigator.connection&&navigator.connection.saveData;
+ (window.requestIdleCallback?cb=>requestIdleCallback(cb,{timeout:3000}):cb=>setTimeout(cb,1500))(()=>{probe();if(!sd)PAGES.forEach(p=>{const f=p+".html";if(f!==page)getPage(f).catch(()=>{})})});
+ tidy()}
 {const show=()=>document.documentElement.classList.remove("boot");
- if(document.fonts&&document.fonts.ready)requestAnimationFrame(()=>requestAnimationFrame(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]).then(show,show)));else show()}
+ if(document.fonts&&document.fonts.ready)requestAnimationFrame(()=>requestAnimationFrame(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,400))]).then(show,show)));else show()}

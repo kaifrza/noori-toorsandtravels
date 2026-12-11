@@ -37,6 +37,7 @@ js/remote.js    Live content Supabase se padhta hai, phir app.js start karta hai
 js/media.js     Video/image link resolver aur custom video player
 js/app.js       Header, footer, rendering, language, theme, lightbox, form, scroll effects
 js/vendor/      hls.min.js + license
+404.html        Redirect + page not found
 sw.js           Cross-origin image cache
 images/         logo.svg, logo-light.svg (abhi kahin use nahi), favicon.svg, hero.jpg (fallback), og-image.jpg (WhatsApp/social preview), hotel fallbacks
 fonts/          Gulzar woff2 + license
@@ -50,6 +51,15 @@ CHANGELOG.md    Version history
 3. `apply()` language (`lang`, `dir`) set karta hai, har `data-i18n="key"` element mein `T[lang][key]` bharta hai, `{next}` aur `{from}` replace karta hai, phir `render()`.
 4. `render()` page par jo container mile use bharta hai: `#pkgGrid`, `#galGrid`, `#galPreview`, `#hotelGrid`, `#pkgSelect`, `#phones`, `#callBtn`, `#waBtn`, `#addrText`, `#mapBtn`.
 5. `localStorage` keys: `lang` (`en`/`ur`), `theme` (`light`/`dark`). Theme default system setting se.
+
+### Page navigation (v19)
+- Links `.html` files ko hi point karte hain (index.html, packages.html ...). `app.js` unpar click pakad kar page ka HTML fetch karta hai, sirf `<main>` badalta hai, `history.pushState` se clean URL dikhata hai (`/packages`, home = `./`). Header/footer/lang/theme reload nahi hote.
+- `go()` swap karta hai, phir `setNav()`, `bindPage()`, `apply()`, `reveal()` chalte hain. Naya page-specific kaam (button/form handler) `bindPage()` mein daalo, top-level par nahi, warna dusre page par chalne ke baad kaam nahi karega.
+- Naya page add karna ho to `PAGES` array (app.js) mein naam daalo aur `links` mein bhi.
+- Pages prefetch hote hain (`getPage` cache). Koi bhi error aaye to normal page load hota hai.
+- Clean URL (`/about`) tabhi use hota hai jab host use refresh par chala sake. `probe()` (app.js) har visit par `hotels` fetch karke check karta hai: seedha mile, ya `404.html` (jisme `<meta name="noori-404">` hai) mile, to `CLEAN=true`. Warna address bar mein `packages.html` hi rehta hai, to refresh par 404 kabhi nahi aata. Result `localStorage` (`noori_clean:<folder>`) mein rehta hai.
+- `404.html`: `/about` jaise path ko `about.html` par bhejta hai, baaki ko "page not found" dikhata hai.
+- Loading skeleton: pehli visit par CSS (`html.boot body::before`), slow page change par `SK` (app.js, 160 ms ke baad), photos par `.ld` class (load hone par lagti hai). Colours `--sk1/--sk2`.
 
 ## 6. Data (`js/content.js`)
 
@@ -121,7 +131,7 @@ Har nayi key `T.en` aur `T.ur` dono mein daalo. Dhyan: online content `T` ko poo
 ## 10. Pending / known issues (code padh kar mile)
 1. (v14 mein fix) Contact form ab Supabase mein save karta hai, Web3Forms ki zaroorat nahi.
 2. 20 Dec 2026 ke baad koi trip nahi; naye dates add na hue to "to be announced" dikhega.
-3. Form submit ke baad `f.reset()` custom dropdown ka dikhne wala label refresh nahi karta.
+3. (v19 mein fix) Form submit ke baad dropdown ka label ab reset hota hai.
 4. (v12 mein fix) "Aaj" ki date ab local time se banti hai.
 5. (v12) Online data `remote.js` mein sanitize hota hai (< > " hat jate hain, URL sirf https / media/ / images/). `js/content.js` ka data developer ka hota hai, wo sanitize nahi hota.
 6. (v16 mein fix) Har page ka alag title aur description.
@@ -131,6 +141,7 @@ Har nayi key `T.en` aur `T.ur` dono mein daalo. Dhyan: online content `T` ko poo
 
 ## 11. Kaam ke baad check
 - 6 pages, English + Urdu, light + dark.
+- Page badalte waqt reload na ho (header jagah par rahe), back button chale, address bar mein .html na dikhe, contact page par "Request a seat" se trip pehle se chuni ho.
 - Mobile aur desktop width.
 - Gallery lightbox aur video, contact form, WhatsApp links.
 - Browser console mein errors.
