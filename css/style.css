@@ -58,6 +58,9 @@ html[lang=ur] h2{line-height:1.8}
 .info{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:24px;display:grid;gap:14px;align-content:start}
 .info b{display:block;color:var(--accent)}
 form{display:grid;gap:14px}
+form .consent{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:8px;font-weight:400;color:var(--mute)}
+form .consent input{width:18px;height:18px;margin-top:4px;accent-color:var(--gold)}
+button:disabled{opacity:.65;cursor:not-allowed}
 label,.fld{display:grid;gap:4px;font-weight:600;font-size:.95rem}
 input,select,textarea{font:inherit;color:var(--ink);padding:11px;border:1px solid var(--line2);border-radius:4px;background:var(--surface)}
 textarea{min-height:100px}

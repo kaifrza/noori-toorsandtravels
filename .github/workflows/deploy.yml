@@ -129,6 +129,12 @@ jobs:
       # ── 4. Deploy folder tayyar karo (sirf site files) ───────
       - name: Build publish folder
         run: |
+          set -euo pipefail
+          for page in index.html packages.html hotels.html gallery.html about.html contact.html 404.html robots.txt sitemap.xml; do
+            test -f "$page" || { echo "::error::Required file missing: $page"; exit 1; }
+          done
+          grep -q 'link rel="canonical"' index.html
+          grep -q 'Sitemap:' robots.txt
           mkdir _site
           rsync -a \
             --exclude='.git/' \

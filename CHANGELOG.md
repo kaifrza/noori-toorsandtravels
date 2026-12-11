@@ -1,5 +1,14 @@
 # Noori Tours and Travels site: changelog
 
+## v21 (SEO, privacy and reliability)
+- NEW: absolute social-preview URLs, canonical URLs and TravelAgency structured data
+- NEW: `robots.txt` and XML sitemap
+- NEW: form consent checkbox, input limits, submit loading state and duplicate-submit prevention
+- NEW: Google Maps search link now opens with the configured office address
+- FIX: clean-URL page swaps now update canonical, social URL and page metadata
+- FIX: external live-content URLs are restricted to approved media hosts
+- FIX: service-worker image cache bumped to `noori-img-v21`
+
 ## v20 (refresh 404 fix + loading skeleton)
 - FIX: refreshing a page that showed a clean URL (/about) could give a 404 on hosts that do not serve extensionless URLs. Now the site tests the host once per visit: clean URLs are used only if the host serves them (directly, or through the new 404.html); otherwise the address bar keeps the page name (packages.html) so refresh always works
 - NEW: 404.html. Redirects /about, /packages ... to the real page, and shows a branded "page not found" screen for anything else

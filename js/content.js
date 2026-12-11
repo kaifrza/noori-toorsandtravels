@@ -6,7 +6,7 @@ const CONTACT = {
 };
 /* ===== TRIPS: har batch ek object. Naya trip = ek object add karo. Purani date apne aap hide ho jati hai. =====
    date: "YYYY-MM-DD", price: number (INR), hotels: [{id, nights, group?}]  (id = HOTELS ka key) */
-const VERSION = "v20";
+const VERSION = "v21";
 /* ===== GALLERY: photos + videos from ANY cloud =====
    Paste the share link as url. All videos play in our own player. Supported:
    Google Drive, Dropbox, OneDrive, YouTube, Vimeo (its own player), HLS (.m3u8), and direct file links
@@ -67,7 +67,7 @@ const T = {
   l_h:"How we work",l_p:"We do not run a single fixed trip. We send groups at different times, and every batch has its own departure date, hotels and price. All of it is listed openly on our Packages page, and hotels can change from one trip to another, so please check the card for your date. Questions? Call or WhatsApp us any time before, during or after your trip.",
   ct_h:"Contact us",ct_sub:"Send an inquiry or call us directly.",
   i_phone:"Phone",i_addr:"Office",
-  f_name:"Full name",f_phone:"Phone / WhatsApp",f_type:"Package",f_people:"Number of people",f_msg:"Message (optional)",f_send:"Send inquiry",
+  f_name:"Full name",f_phone:"Phone / WhatsApp",f_type:"Package",f_people:"Number of people",f_msg:"Message (optional)",f_send:"Send inquiry",f_consent:"I agree that Noori Tours may use these details to respond to my inquiry.",
   s_ok:"Sent. We will contact you soon.",s_err:"Could not send. Please call or message us on WhatsApp.",s_wait:"Sending…",
   wa:"WhatsApp us",wa_msg:"Assalamu alaikum, I want details about",other:"Not sure yet",rights:"All rights reserved."},
  ur:{brand:"نوری ٹورز اینڈ ٹریولز",tag:"آپ کا سفر… ہماری ترجیح…",n_home:"ہوم",n_pk:"پیکیجز",n_ht:"ہوٹل",top:"اوپر جائیں",n_gl:"گیلری",n_ab:"ہمارے بارے میں",n_ct:"رابطہ",
@@ -95,7 +95,7 @@ const T = {
   l_h:"ہمارا طریقہ",l_p:"ہم صرف ایک مقررہ سفر نہیں چلاتے۔ ہم مختلف اوقات میں گروپ بھیجتے ہیں اور ہر گروپ کی اپنی روانگی کی تاریخ، ہوٹل اور قیمت ہوتی ہے۔ سب کچھ ہمارے پیکیجز کے صفحے پر کھلے طور پر درج ہے۔ ہوٹل ہر سفر کے ساتھ بدل سکتے ہیں، اس لیے اپنی تاریخ کا کارڈ ضرور دیکھیں۔ کوئی سوال ہو تو سفر سے پہلے، دوران یا بعد میں کسی بھی وقت کال یا واٹس ایپ کریں۔",
   ct_h:"ہم سے رابطہ کریں",ct_sub:"معلومات بھیجیں یا ہمیں براہ راست کال کریں۔",
   i_phone:"فون",i_addr:"دفتر",
-  f_name:"پورا نام",f_phone:"فون / واٹس ایپ",f_type:"پیکیج",f_people:"افراد کی تعداد",f_msg:"پیغام (اختیاری)",f_send:"بھیجیں",
+  f_name:"پورا نام",f_phone:"فون / واٹس ایپ",f_type:"پیکیج",f_people:"افراد کی تعداد",f_msg:"پیغام (اختیاری)",f_send:"بھیجیں",f_consent:"میں اجازت دیتا/دیتی ہوں کہ نوری ٹورز میری انکوائری کا جواب دینے کے لیے یہ تفصیلات استعمال کرے۔",
   s_ok:"بھیج دیا گیا۔ ہم جلد رابطہ کریں گے۔",s_err:"بھیجا نہیں جا سکا۔ براہ کرم کال یا واٹس ایپ کریں۔",s_wait:"بھیجا جا رہا ہے…",
   wa:"واٹس ایپ کریں",wa_msg:"السلام علیکم، مجھے اس پیکیج کی تفصیل چاہیے:",other:"ابھی طے نہیں",rights:"جملہ حقوق محفوظ ہیں۔"}
 };

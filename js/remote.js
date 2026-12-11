@@ -6,9 +6,12 @@ var CFG={url:"https://kivtknsecelojjpcdhew.supabase.co",key:"sb_publishable_wxy8
 window.SITE={WHATSAPP:WHATSAPP,VERSION:VERSION,GALLERY_API:GALLERY_API,CFG:CFG};
 
 var URLK={url:1,poster:1,img:1,imgLocal:1,src:1,thumb:1,mirrors:1,mirror:1};
-var URLOK=/^(https?:\/\/[^\s"'<>\\`]+|(?:media|images)\/[\w.\/-]+)$/;
+var MEDIAHOSTS=["pixcdn.co","drive.google.com","lh3.googleusercontent.com","docs.google.com","dropbox.com","dl.dropboxusercontent.com","onedrive.live.com","1drv.ms","youtube.com","youtu.be","vimeo.com","player.vimeo.com","commons.wikimedia.org","upload.wikimedia.org"];
+function urlOk(v){
+ if(/^(?:media|images)\/[\w.\/-]+$/.test(v))return true;
+ try{var u=new URL(v);return u.protocol==="https:"&&(MEDIAHOSTS.indexOf(u.hostname)>=0||u.hostname.endsWith(".googlevideo.com")||u.hostname.endsWith(".supabase.co"))}catch(e){return false}}
 function clean(v,k){
- if(typeof v==="string"){if(URLK[k])return URLOK.test(v)?v:"";if(k==="drive")return/^[\w-]*$/.test(v)?v:"";return v.replace(/[<>]/g,"").replace(/"/g,"”")}
+ if(typeof v==="string"){if(URLK[k])return urlOk(v)?v:"";if(k==="drive")return/^[\w-]*$/.test(v)?v:"";return v.replace(/[<>]/g,"").replace(/"/g,"”")}
  if(Array.isArray(v))return v.map(function(x){return clean(x,k)});
  if(v&&typeof v==="object"){var o={};Object.keys(v).forEach(function(n){o[n]=clean(v[n],n)});return o}
  return v}

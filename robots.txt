@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kaifrza.github.io/nooritoors/sitemap.xml

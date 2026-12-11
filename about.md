@@ -145,3 +145,9 @@ Har nayi key `T.en` aur `T.ur` dono mein daalo. Dhyan: online content `T` ko poo
 - Mobile aur desktop width.
 - Gallery lightbox aur video, contact form, WhatsApp links.
 - Browser console mein errors.
+
+## 12. v21 improvements
+- Canonical, Open Graph, Twitter metadata aur XML sitemap har public page ke liye set hain.
+- Contact form mein consent checkbox aur stricter name, phone, people aur message limits hain.
+- Live Supabase content sirf approved media hosts ke URLs accept karta hai.
+- Deployment se pehle workflow index.html aur required public pages verify karta hai.
